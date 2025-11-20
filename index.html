@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perpustakaan Mini Online</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="p-4 md:p-8 bg-gray-100">
+
+<div class="max-w-6xl mx-auto">
+
+    <!-- HEADER -->
+    <header class="text-center mb-10 p-6 bg-white rounded-xl shadow-lg">
+        <h1 class="text-4xl font-extrabold text-gray-900 mb-2">📚 Perpustakaan Mini Online</h1>
+        <p class="text-gray-600">Jelajahi koleksi Fiksi Sejarah dan Novel Romance Comedy terbaik.</p>
+    </header>
+
+    <!-- FILTER -->
+    <section class="mb-10 flex justify-center space-x-4">
+        <button id="all-filter" class="filter-button" onclick="filterBooks('all')">Semua Kategori</button>
+        <button id="history-filter" class="filter-button" onclick="filterBooks('Sejarah')">Fiksi Sejarah</button>
+        <button id="romance-filter" class="filter-button" onclick="filterBooks('Romance Comedy')">Romance Comedy</button>
+    </section>
+
+    <!-- DAFTAR BUKU -->
+    <main id="book-list-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"></main>
+</div>
+
+<!-- PANEL CERITA FULLSCREEN -->
+<div id="story-panel" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center p-6 z-50">
+    <div class="bg-white w-full max-w-2xl rounded-xl shadow-2xl p-6 overflow-y-auto max-h-[90vh]">
+
+        <h2 id="story-title" class="text-2xl font-bold mb-4 text-gray-900"></h2>
+
+        <div id="story-content" class="space-y-4 text-gray-700 leading-relaxed"></div>
+
+        <button onclick="closeStory()" class="mt-6 w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold">
+            Kembali
+        </button>
+
+    </div>
+</div>
+
+<script>
+const books = [
+    {
+        id: 1,
+        title: "Jejak Senyap Nusantara",
+        category: "Sejarah",
+        coverUrl: "cover1.jpg",
+        description: "Kumpulan kisah tersembunyi dari para pahlawan yang terlupakan di balik layar kemerdekaan Indonesia. Menjelajahi masa-masa sulit dengan detail yang mendebarkan, mengungkap intrik politik dan pengorbanan personal.",
+        story: [
+            "Di sebuah desa kecil yang tak pernah tercatat dalam buku sejarah, seorang kurir rahasia bernama Darma membawa pesan-pesan penting untuk para pejuang kemerdekaan. Ia berjalan di tengah malam, hanya ditemani suara jangkrik dan cahaya rembulan.",
+            "Namun perjalanan Darma tidak pernah mudah. Mata-mata kolonial mengawasi setiap langkah warga desa. Meski begitu, tekadnya tak pernah runtuh. Ia tahu bahwa satu pesan kecil dapat mengubah arah perjuangan sebuah bangsa.",
+            "Pada akhirnya, Darma menjadi legenda bisu — tidak pernah mendapat penghargaan, namun namanya terus hidup dalam cerita rakyat yang diwariskan turun temurun."
+        ]
+    },
+    {
+        id: 2,
+        title: "Kopi Pagi dan Kekasih Konyol",
+        category: "Romance Comedy",
+        coverUrl: "cover5.png",
+        description: "Kisah cinta seorang barista pemalu dan seorang pelanggan yang selalu melakukan hal-hal konyol. Penuh tawa, salah paham, dan aroma kopi yang manis. Dijamin membuat Anda tertawa hingga akhir.",
+        story: [
+            "Setiap pagi, Raka datang ke kafe hanya untuk melihat barista pemalu bernama Naya. Namun bukannya memesan kopi seperti orang normal, ia selalu memberikan pesanan yang aneh-aneh, membuat Naya geleng-geleng kepala.",
+            "Meski jengkel, Naya tidak bisa memungkiri bahwa Raka membawa warna dalam hidupnya. Setiap candaan konyolnya membuat suasana kafe terasa lebih hangat dan menyenangkan.",
+            "Pada akhirnya, sebuah gelas latte dengan bentuk hati yang tidak sengaja Naya buat menjadi awal dari kisah cinta konyol namun manis antara keduanya."
+        ]
+    },
+    {
+        id: 3,
+        title: "Gadis Pembawa Pesan Rahasia",
+        category: "Sejarah",
+        coverUrl: "cover4.png",
+        description: "Berlatar Perang Dunia II, buku ini mengisahkan seorang gadis muda yang bertugas sebagai kurir pesan rahasia di garis depan, mempertaruhkan nyawa demi kebenaran dan kemerdekaan. Cerita tentang keberanian dan harapan.",
+        story: [
+            "Di masa Perang Dunia II, seorang gadis bernama Elise menjadi pembawa pesan rahasia untuk jaringan perlawanan. Dengan sepeda tuanya, ia melintasi kota yang dikuasai tentara musuh.",
+            "Di balik wajah polosnya, Elise menyimpan keberanian besar. Setiap pesan yang ia bawa bisa menentukan hidup atau mati bagi banyak orang.",
+            "Pada akhirnya, keberanian Elise dikenal sebagai simbol perjuangan kaum muda yang melawan penjajahan dengan cara yang tak kasat mata."
+        ]
+    },
+    {
+        id: 4,
+        title: "Cinta Dalam Coding",
+        category: "Romance Comedy",
+        coverUrl: "cover6.png",
+        description: "Dua insinyur perangkat lunak yang bersaing ketat akhirnya dipaksa bekerja sama dalam satu proyek. Humor dan ketegangan romantis yang lucu tercipta di antara barisan kode dan *deadline* yang ketat.",
+        story: [
+            "Arka dan Lila adalah dua programmer yang selalu bersaing dalam segala hal. Dari jumlah bug yang diselesaikan hingga kecepatan mengetik, semuanya jadi ajang duel.",
+            "Namun segalanya berubah ketika mereka dipaksa bekerja dalam satu tim untuk membuat aplikasi besar sekolah. Tanpa sadar, perdebatan mereka berubah menjadi candaan kecil.",
+            "Siapa sangka, di balik baris kode yang rumit, keduanya menemukan perasaan yang tak bisa mereka debug begitu saja."
+        ]
+    },
+    {
+        id: 5,
+        title: "Epos Raja-Raja Jawa",
+        category: "Sejarah",
+        coverUrl: "cover3.png",
+        description: "Sebuah narasi mendalam tentang kejayaan dan kejatuhan kerajaan-kerajaan besar di tanah Jawa, dari Majapahit hingga Mataram. Kaya akan adat, budaya, dan konflik kekuasaan.",
+        story: [
+            "Di tanah Jawa, kerajaan-kerajaan besar berdiri dengan kebijaksanaan raja-raja yang namanya tercatat dalam lontar kuno. Dari Majapahit hingga Mataram, mereka membangun peradaban yang berpengaruh besar.",
+            "Namun di balik kejayaan itu, intrik politik, perebutan kekuasaan, dan kisah kepahlawanan tidak pernah berhenti mewarnai perjalanan sejarah.",
+            "Warisan mereka tetap hidup: dalam tarian, cerita wayang, hingga peninggalan istana yang menjadi saksi bisu kejayaan masa lalu."
+        ]
+    },
+    {
+        id: 6,
+        title: "Jodohku Si Tukang Prank",
+        category: "Romance Comedy",
+        coverUrl: "cover2.png",
+        description: "Seorang editor majalah yang serius harus berhadapan dengan tetangga barunya, seorang *content creator* spesialis *prank*. Kisah pertemuan tak terduga yang mengubah hidup mereka menjadi penuh kejutan.",
+        story: [
+            "Naya merasa hidupnya hancur ketika tetangga barunya, Bagas, suka menjahilinya setiap kali ia keluar rumah. Dari menukar sandal hingga memasang stiker kocak di pintu rumah, semua membuatnya kesal.",
+            "Namun semakin lama, Naya menyadari bahwa di balik usilnya, Bagas selalu hadir saat ia membutuhkan bantuan. Prank-nya menjadi candaan kecil yang membuat hari-hari Naya cerah.",
+            "Hingga akhirnya, sebuah prank besar berakhir dengan pengakuan cinta — dan sebuah cincin kecil tersembunyi dalam kotak kejutan."
+        ]
+    }
+];
+
+const container = document.getElementById("book-list-container");
+const storyPanel = document.getElementById("story-panel");
+const storyTitle = document.getElementById("story-title");
+const storyContent = document.getElementById("story-content");
+
+function renderBooks(category) {
+    const filtered = category === "all" ? books : books.filter(b => b.category === category);
+    container.innerHTML = "";
+
+    filtered.forEach(book => {
+        const div = document.createElement("div");
+        div.className = "book-card";
+        div.innerHTML = `
+            <img src="${book.coverUrl}" class="cover-image">
+            <div class="p-5 flex flex-col flex-grow">
+                <span class="text-xs text-white font-semibold px-3 py-1 rounded-full w-fit mb-3 ${book.category === "Sejarah" ? "bg-indigo-500" : "bg-pink-500"}">${book.category}</span>
+
+                <h2 class="text-xl font-bold text-gray-900 mb-2">${book.title}</h2>
+
+                <div id="desc-${book.id}" class="description-text">${book.description}</div>
+
+                <button onclick="toggleDescription(${book.id})" id="btn-${book.id}" class="mt-3 py-2 px-4 bg-gray-700 text-white rounded-lg">
+                    Tampilkan Sinopsis
+                </button>
+
+                <button onclick="openStory(${book.id})" class="mt-3 py-2 px-4 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold">
+                    Baca Cerita
+                </button>
+            </div>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function filterBooks(category) {
+    renderBooks(category);
+}
+
+function toggleDescription(id) {
+    const desc = document.getElementById("desc-" + id);
+    const btn = document.getElementById("btn-" + id);
+
+    if (desc.classList.contains("show")) {
+        desc.classList.remove("show");
+        btn.innerText = "Tampilkan Sinopsis";
+    } else {
+        desc.classList.add("show");
+        btn.innerText = "Sembunyikan Sinopsis";
+    }
+}
+
+function openStory(id) {
+    const book = books.find(b => b.id === id);
+
+    storyTitle.innerText = book.title;
+    storyContent.innerHTML = book.story.map(p => `<p>${p}</p>`).join("");
+
+    storyPanel.classList.remove("hidden");
+}
+
+function closeStory() {
+    storyPanel.classList.add("hidden");
+}
+
+document.addEventListener("DOMContentLoaded", () => renderBooks("all"));
+</script>
+
+</body>
+</html>
